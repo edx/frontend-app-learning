@@ -14,7 +14,7 @@ import messages from './messages';
 
 import { buildMinimalCourseBlocks } from '../../shared/data/__factories__/courseBlocks.factory';
 import {
-  fireEvent, initializeMockApp, logUnhandledRequests, render, screen, waitFor, act,
+  fireEvent, initializeMockApp, logUnhandledRequests, render, screen, waitFor, act, within,
 } from '../../setupTest';
 import { appendBrowserTimezoneToUrl, executeThunk } from '../../utils';
 import * as thunks from '../data/thunks';
@@ -1080,6 +1080,52 @@ describe('Outline Tab', () => {
 
       expect(screen.queryByTestId('locked-certificate-card')).not.toBeInTheDocument();
       expect(screen.getByText('Request certificate')).toBeInTheDocument();
+    });
+
+    describe('learner who cancelled the free trial before paying (LP-1624)', () => {
+      const upgradeSubscriptionUrl = 'https://learner-home.example.com';
+      const holdCancelledTrial = () => setMetadata({
+        is_enrolled: true,
+        certificate_hold: { held: true, unlocks_on: null, upgrade_subscription_url: upgradeSubscriptionUrl },
+      });
+
+      it('gets Upgrade your subscription on the locked certificate once they passed', async () => {
+        holdCancelledTrial();
+        setPassingTabData();
+        await fetchAndRender();
+
+        const card = screen.getByTestId('locked-certificate-card');
+        const link = within(card).getByRole('link', { name: 'Upgrade your subscription' });
+        expect(link).toHaveAttribute('href', upgradeSubscriptionUrl);
+        expect(screen.queryByTestId('upgrade-subscription-alert')).not.toBeInTheDocument();
+        fireEvent.click(link);
+        expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.course_outline.upgrade_subscription.clicked', {
+          org_key: 'edX',
+          courserun_key: courseId,
+          is_staff: false,
+        });
+      });
+
+      it('gets the Upgrade your subscription banner before they pass', async () => {
+        holdCancelledTrial();
+        await fetchAndRender();
+
+        expect(screen.queryByTestId('locked-certificate-card')).not.toBeInTheDocument();
+        const banner = screen.getByTestId('upgrade-subscription-alert');
+        expect(within(banner).getByText(/You cancelled your edX Plus free trial/)).toBeInTheDocument();
+        expect(within(banner).getByRole('link', { name: 'Upgrade your subscription' }))
+          .toHaveAttribute('href', upgradeSubscriptionUrl);
+      });
+
+      it('gets no button and no banner on the free trial', async () => {
+        holdCertificate('2026-12-01T15:00:00Z');
+        setPassingTabData();
+        await fetchAndRender();
+
+        expect(screen.getByTestId('locked-certificate-card')).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Upgrade your subscription' })).not.toBeInTheDocument();
+        expect(screen.queryByTestId('upgrade-subscription-alert')).not.toBeInTheDocument();
+      });
     });
   });
 

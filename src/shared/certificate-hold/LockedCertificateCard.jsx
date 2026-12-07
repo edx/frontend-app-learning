@@ -7,10 +7,13 @@ import { Card, Image } from '@openedx/paragon';
 import certificateLocked from '../../generic/assets/edX_locked_certificate.png';
 import { useModel } from '../../generic/model-store';
 import { useLockedCertificate } from './hooks';
+import UpgradeSubscriptionAlert from './UpgradeSubscriptionAlert';
+import UpgradeSubscriptionButton from './UpgradeSubscriptionButton';
 
 /**
  * The locked certificate in the sidebar of the course outline, for a learner on the free trial of the edX
- * subscription who passed the course (see useLockedCertificate).
+ * subscription who passed the course (see useLockedCertificate). A learner who cancelled the free trial before paying
+ * gets Upgrade your subscription on it, and the banner of UpgradeSubscriptionAlert before they pass (LP-1624).
  */
 const LockedCertificateCard = ({ courseId }) => {
   const { org } = useModel('courseHomeMeta', courseId);
@@ -29,7 +32,7 @@ const LockedCertificateCard = ({ courseId }) => {
   }, [isVisible, org, courseId]);
 
   if (!isVisible) {
-    return null;
+    return <UpgradeSubscriptionAlert courseId={courseId} location="course_outline" />;
   }
 
   return (
@@ -46,6 +49,16 @@ const LockedCertificateCard = ({ courseId }) => {
           style={{ maxWidth: '13rem' }}
         />
       </Card.Section>
+      {lockedCertificate.upgradeSubscriptionUrl && (
+        <Card.Footer>
+          <UpgradeSubscriptionButton
+            courseId={courseId}
+            url={lockedCertificate.upgradeSubscriptionUrl}
+            location="course_outline"
+            block
+          />
+        </Card.Footer>
+      )}
     </Card>
   );
 };

@@ -5,6 +5,7 @@ import { useModel } from '../../../../../../generic/model-store';
 import { WIDGETS } from '../../../../../../constants';
 import SidebarContext from '../../../SidebarContext';
 import { NotificationWidgetSlot } from '../../../../../../plugin-slots/NotificationWidgetSlot';
+import { UpgradeSubscriptionAlert } from '../../../../../../shared/certificate-hold';
 
 const NotificationsWidget = () => {
   const {
@@ -67,12 +68,17 @@ const NotificationsWidget = () => {
 
   return (
     <div className="border border-light-400 rounded-sm" data-testid="notification-widget">
-      <NotificationWidgetSlot
-        courseId={courseId}
-        notificationCurrentState={upgradeNotificationCurrentState}
-        setNotificationCurrentState={setUpgradeNotificationCurrentState}
-        toggleSidebar={onToggleSidebar}
-      />
+      {verifiedMode ? (
+        <NotificationWidgetSlot
+          courseId={courseId}
+          notificationCurrentState={upgradeNotificationCurrentState}
+          setNotificationCurrentState={setUpgradeNotificationCurrentState}
+          toggleSidebar={onToggleSidebar}
+        />
+      ) : (
+        // A learner who cannot upgrade but cancelled the free trial before paying (LP-1624)
+        <UpgradeSubscriptionAlert courseId={courseId} location="unit_sidebar" className="m-0" />
+      )}
     </div>
   );
 };

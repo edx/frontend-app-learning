@@ -13,6 +13,7 @@ import SuggestedScheduleHeader from '../suggested-schedule-messaging/SuggestedSc
 import ShiftDatesAlert from '../suggested-schedule-messaging/ShiftDatesAlert';
 import { BannerDatesUpgradeSlot } from '../../plugin-slots/BannerDatesUpgradeSlot';
 import UpgradeToShiftDatesAlert from '../suggested-schedule-messaging/UpgradeToShiftDatesAlert';
+import { UpgradeSubscriptionAlert } from '../../shared/certificate-hold';
 
 const DatesTab = () => {
   const intl = useIntl();
@@ -47,6 +48,7 @@ const DatesTab = () => {
       <div role="heading" aria-level="1" className="h2 my-3">
         {intl.formatMessage(messages.title)}
       </div>
+      <UpgradeSubscriptionAlert courseId={courseId} location="course_dates" />
       {isSelfPaced && hasDeadlines && (
         <>
           <ShiftDatesAlert model="dates" fetch={fetchDatesTab} />

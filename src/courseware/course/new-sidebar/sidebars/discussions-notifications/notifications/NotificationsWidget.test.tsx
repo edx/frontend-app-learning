@@ -109,6 +109,38 @@ describe('NotificationsWidget', () => {
     expect(screen.queryByText('Notifications')).not.toBeInTheDocument();
   });
 
+  it('renders the Upgrade your subscription banner to a learner who cancelled the free trial before paying', async () => {
+    setMetadata({
+      verified_mode: null,
+      certificate_hold: { held: true, unlocks_on: null, upgrade_subscription_url: 'https://learner-home.example.com' },
+    });
+    await fetchAndRender(
+      <SidebarContext.Provider value={{
+        currentSidebar: ID,
+        courseId,
+        hideNotificationbar: false,
+        isNotificationbarAvailable: true,
+      } as SidebarContextData}
+      >
+        <NotificationsWidget />
+      </SidebarContext.Provider>,
+    );
+    expect(screen.getByRole('link', { name: 'Upgrade your subscription' })).toHaveAttribute('href', 'https://learner-home.example.com');
+    expect(screen.queryByTestId('org.openedx.frontend.learning.notification_widget.v1')).not.toBeInTheDocument();
+  });
+
+  it('opens the sidebar with the banner for a learner who cancelled the free trial before paying', async () => {
+    await setupDiscussionSidebar({
+      verifiedMode: null,
+      enabledInContext: false,
+      isNewDiscussionSidebarViewEnabled: true,
+      certificateHold: { held: true, unlocksOn: null, upgradeSubscriptionUrl: 'https://learner-home.example.com' },
+    });
+
+    await waitFor(() => expect(screen.getByTestId('notification-widget')).toBeInTheDocument());
+    expect(screen.getByRole('link', { name: 'Upgrade your subscription' })).toHaveAttribute('href', 'https://learner-home.example.com');
+  });
+
   it('marks notification as seen 3 seconds later', async () => {
     const onNotificationSeen = jest.fn();
     const contextData: Partial<SidebarContextData> = {

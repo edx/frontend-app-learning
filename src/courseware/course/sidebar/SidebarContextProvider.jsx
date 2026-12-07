@@ -6,6 +6,7 @@ import {
 } from 'react';
 
 import { useModel } from '@src/generic/model-store';
+import { useUpgradeSubscriptionUrl } from '@src/shared/certificate-hold';
 import { getLocalStorage, setLocalStorage } from '@src/data/localStorage';
 import { getCoursewareOutlineSidebarSettings } from '../../data/selectors';
 
@@ -20,6 +21,9 @@ const SidebarProvider = ({
   children,
 }) => {
   const { verifiedMode } = useModel('courseHomeMeta', courseId);
+  // A learner who cancelled the free trial before paying gets the Upgrade your subscription banner in the
+  // notifications tray (LP-1624), so it opens like it does for a learner who can upgrade.
+  const upgradeSubscriptionUrl = useUpgradeSubscriptionUrl(courseId);
   const topic = useModel('discussionTopics', unitId);
   const isUnitHasDiscussionTopics = topic?.id && topic?.enabledInContext;
   const shouldDisplayFullScreen = useWindowSize().width < breakpoints.extraLarge.minWidth;
@@ -32,7 +36,7 @@ const SidebarProvider = ({
   if (!shouldDisplayFullScreen && isInitiallySidebarOpen && alwaysOpenAuxiliarySidebar) {
     initialSidebar = isUnitHasDiscussionTopics
       ? SIDEBARS[discussionsSidebar.ID].ID
-      : verifiedMode && SIDEBARS[notificationsSidebar.ID].ID;
+      : (verifiedMode || upgradeSubscriptionUrl) && SIDEBARS[notificationsSidebar.ID].ID;
   }
   const [currentSidebar, setCurrentSidebar] = useState(initialSidebar);
   const [notificationStatus, setNotificationStatus] = useState(getLocalStorage(`notificationStatus.${courseId}`));

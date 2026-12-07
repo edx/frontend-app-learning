@@ -10,7 +10,7 @@ import { useContextId } from '../../../data/hooks';
 import { useModel } from '../../../generic/model-store';
 import { COURSE_EXIT_MODES, getCourseExitMode } from '../../../courseware/course/course-exit/utils';
 import { DashboardLink, IdVerificationSupportLink, ProfileLink } from '../../../shared/links';
-import { useLockedCertificate } from '../../../shared/certificate-hold';
+import { certificateHoldMessages, useLockedCertificate } from '../../../shared/certificate-hold';
 import { requestCert } from '../../data/thunks';
 import messages, { getProctoringBlockedMessage } from './messages';
 import ProgressCertificateStatusSlot from '../../../plugin-slots/ProgressCertificateStatusSlot';
@@ -116,10 +116,15 @@ const CertificateStatus = () => {
     certEventName = 'has_scheduled_content';
     body = intl.formatMessage(messages[`${certCase}Body`]);
   } else if (mode === COURSE_EXIT_MODES.celebration && isCertificateLocked) {
-    // Held during the free trial of the subscription: no button to request or view the certificate.
+    // Held during the free trial of the subscription: no button to request or view the certificate. A learner who
+    // cancelled the free trial before paying gets Upgrade your subscription (LP-1624).
     certCase = 'locked';
     certEventName = 'certificate_held';
     body = lockedCertificate.body;
+    if (lockedCertificate.upgradeSubscriptionUrl) {
+      buttonLocation = lockedCertificate.upgradeSubscriptionUrl;
+      buttonText = intl.formatMessage(certificateHoldMessages.upgradeSubscriptionButton);
+    }
   } else if (mode === COURSE_EXIT_MODES.celebration || certIsDownloadable) {
     switch (certStatus) {
       case 'requesting':

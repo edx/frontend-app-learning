@@ -13,6 +13,7 @@ import initializeStore from '../../../../../store';
 import { appendBrowserTimezoneToUrl, executeThunk } from '../../../../../utils';
 
 import { fetchCourse } from '../../../../data';
+import setupDiscussionSidebar from '../../../test-utils';
 import SidebarContext from '../../SidebarContext';
 import { ID } from './index';
 import NotificationTray from './NotificationTray';
@@ -107,6 +108,35 @@ describe('NotificationTray', () => {
     );
     expect(screen.queryByText('You have no new notifications at this time.'))
       .toBeInTheDocument();
+  });
+
+  it('renders the Upgrade your subscription banner to a learner who cancelled the free trial before paying', async () => {
+    setMetadata({
+      verified_mode: null,
+      certificate_hold: { held: true, unlocks_on: null, upgrade_subscription_url: 'https://learner-home.example.com' },
+    });
+    await fetchAndRender(
+      <SidebarContext.Provider value={{
+        currentSidebar: ID,
+        courseId,
+      }}
+      >
+        <NotificationTray />
+      </SidebarContext.Provider>,
+    );
+    expect(screen.getByRole('link', { name: 'Upgrade your subscription' })).toHaveAttribute('href', 'https://learner-home.example.com');
+    expect(screen.queryByText('You have no new notifications at this time.')).not.toBeInTheDocument();
+  });
+
+  it('opens with the Upgrade your subscription banner for a learner who cancelled the free trial before paying', async () => {
+    await setupDiscussionSidebar({
+      verifiedMode: null,
+      enabledInContext: false,
+      certificateHold: { held: true, unlocksOn: null, upgradeSubscriptionUrl: 'https://learner-home.example.com' },
+    });
+
+    await waitFor(() => expect(screen.getByRole('region', { name: /notification tray/i })).toBeInTheDocument());
+    expect(screen.getByRole('link', { name: 'Upgrade your subscription' })).toHaveAttribute('href', 'https://learner-home.example.com');
   });
 
   it('renders notification tray with full screen "Back to course" at responsive view', async () => {
