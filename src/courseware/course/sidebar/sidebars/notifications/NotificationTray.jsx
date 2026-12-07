@@ -5,6 +5,7 @@ import { sendTrackEvent } from '@edx/frontend-platform/analytics';
 import { getAuthenticatedUser } from '@edx/frontend-platform/auth';
 import { useModel } from '@src/generic/model-store';
 import { NotificationTraySlot } from '../../../../../plugin-slots/NotificationTraySlot';
+import { UpgradeSubscriptionAlert, useUpgradeSubscriptionUrl } from '../../../../../shared/certificate-hold';
 
 import messages from '../../../messages';
 import SidebarBase from '../../common/SidebarBase';
@@ -39,6 +40,7 @@ const NotificationTray = () => {
     isStaff,
   } = useModel('courseHomeMeta', courseId);
   const { administrator } = getAuthenticatedUser();
+  const upgradeSubscriptionUrl = useUpgradeSubscriptionUrl(courseId);
   const activeCourseModes = useMemo(() => courseModes?.map(mode => mode.slug), [courseModes]);
   const notificationTrayEventProperties = {
     course_end: end,
@@ -63,6 +65,20 @@ const NotificationTray = () => {
     sendTrackEvent('edx.ui.course.upgrade.old_sidebar.notifications', notificationTrayEventProperties);
   }, []);
 
+  let notifications = <p className="p-3 small">{intl.formatMessage(messages.noNotificationsMessage)}</p>;
+  if (verifiedMode) {
+    notifications = (
+      <NotificationTraySlot
+        courseId={courseId}
+        notificationCurrentState={upgradeNotificationCurrentState}
+        setNotificationCurrentState={setUpgradeNotificationCurrentState}
+      />
+    );
+  } else if (upgradeSubscriptionUrl) {
+    // A learner who cannot upgrade but cancelled the free trial before paying (LP-1624)
+    notifications = <UpgradeSubscriptionAlert courseId={courseId} location="unit_sidebar" className="m-3" />;
+  }
+
   return (
     <SidebarBase
       title={intl.formatMessage(messages.notificationTitle)}
@@ -70,21 +86,11 @@ const NotificationTray = () => {
       sidebarId={ID}
       width="45rem"
       className={classNames({
-        'h-100': !verifiedMode && !shouldDisplayFullScreen,
+        'h-100': !verifiedMode && !upgradeSubscriptionUrl && !shouldDisplayFullScreen,
         'ml-4': !shouldDisplayFullScreen,
       })}
     >
-      <div>{verifiedMode
-        ? (
-          <NotificationTraySlot
-            courseId={courseId}
-            notificationCurrentState={upgradeNotificationCurrentState}
-            setNotificationCurrentState={setUpgradeNotificationCurrentState}
-          />
-        ) : (
-          <p className="p-3 small">{intl.formatMessage(messages.noNotificationsMessage)}</p>
-        )}
-      </div>
+      <div>{notifications}</div>
     </SidebarBase>
   );
 };

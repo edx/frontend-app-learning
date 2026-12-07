@@ -8,6 +8,7 @@ import { breakpoints, useWindowSize } from '@openedx/paragon';
 
 import { getLocalStorage, setLocalStorage } from '../../../data/localStorage';
 import { useModel } from '../../../generic/model-store';
+import { useUpgradeSubscriptionUrl } from '../../../shared/certificate-hold';
 import { WIDGETS } from '../../../constants';
 import SidebarContext from './SidebarContext';
 import { SIDEBARS } from './sidebars';
@@ -46,7 +47,9 @@ const SidebarProvider: React.FC<Props> = ({
     getLocalStorage(`upgradeNotificationCurrentState.${courseId}`),
   );
   const isDiscussionbarAvailable = (topic?.id && topic?.enabledInContext) || false;
-  const isNotificationbarAvailable = !isEmpty(verifiedMode);
+  // A learner who cancelled the free trial before paying gets the Upgrade your subscription banner here (LP-1624).
+  const upgradeSubscriptionUrl = useUpgradeSubscriptionUrl(courseId);
+  const isNotificationbarAvailable = !isEmpty(verifiedMode) || !!upgradeSubscriptionUrl;
 
   const onNotificationSeen = useCallback(() => {
     setNotificationStatus('inactive');

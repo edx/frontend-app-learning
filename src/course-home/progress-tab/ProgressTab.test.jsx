@@ -1040,12 +1040,36 @@ describe('Progress Tab', () => {
             'Your certificate will be issued automatically on December 1, 2026 when your paid edX Plus subscription starts.',
           )).toBeInTheDocument();
           expect(screen.queryByRole('button', { name: 'Request certificate' })).not.toBeInTheDocument();
+          expect(screen.queryByRole('link', { name: 'Upgrade your subscription' })).not.toBeInTheDocument();
           expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.course_progress.visited', {
             org_key: 'edX',
             courserun_key: courseId,
             is_staff: false,
             track_variant: 'audit',
             grade_variant: 'passing',
+            certificate_status_variant: 'certificate_held',
+          });
+        });
+
+        it('Links a learner who cancelled the free trial before paying to their subscription (LP-1624)', async () => {
+          setMetadata({
+            is_enrolled: true,
+            certificate_hold: { held: true, unlocks_on: null, upgrade_subscription_url: 'https://learner-home.example.com' },
+          });
+          setTabData({
+            certificate_data: { cert_status: 'requesting' },
+            user_has_passing_grade: true,
+          });
+          await fetchAndRender();
+
+          expect(screen.getByText('Certificate is pending')).toBeInTheDocument();
+          const link = screen.getByRole('link', { name: 'Upgrade your subscription' });
+          expect(link).toHaveAttribute('href', 'https://learner-home.example.com');
+          fireEvent.click(link);
+          expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.course_progress.certificate_status.clicked', {
+            org_key: 'edX',
+            courserun_key: courseId,
+            is_staff: false,
             certificate_status_variant: 'certificate_held',
           });
         });

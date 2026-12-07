@@ -152,6 +152,43 @@ describe('DatesTab', () => {
     });
   });
 
+  describe('learner who cancelled the free trial before paying (LP-1624)', () => {
+    const upgradeSubscriptionUrl = 'https://learner-home.example.com';
+
+    async function renderDatesTab() {
+      axiosMock.onGet(datesUrl).reply(200, datesTabData);
+      history.push(`/course/${courseId}/dates`);
+      render(component);
+      await waitForElementToBeRemoved(screen.getByRole('status'));
+    }
+
+    it('gets the Upgrade your subscription banner, whether or not they passed', async () => {
+      setMetadata({
+        is_enrolled: true,
+        certificate_hold: { held: true, unlocks_on: null, upgrade_subscription_url: upgradeSubscriptionUrl },
+      });
+      await renderDatesTab();
+
+      const banner = screen.getByTestId('upgrade-subscription-alert');
+      expect(within(banner).getByText(/You cancelled your edX Plus free trial/)).toBeInTheDocument();
+      const link = within(banner).getByRole('link', { name: 'Upgrade your subscription' });
+      expect(link).toHaveAttribute('href', upgradeSubscriptionUrl);
+      fireEvent.click(link);
+      expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.course_dates.upgrade_subscription.clicked', {
+        org_key: 'edX',
+        courserun_key: courseId,
+        is_staff: false,
+      });
+    });
+
+    it('gets no banner on the free trial', async () => {
+      setMetadata({ is_enrolled: true, certificate_hold: { held: true, unlocks_on: null } });
+      await renderDatesTab();
+
+      expect(screen.queryByTestId('upgrade-subscription-alert')).not.toBeInTheDocument();
+    });
+  });
+
   describe('Suggested schedule messaging', () => {
     beforeEach(() => {
       setMetadata({ is_self_paced: true, is_enrolled: true });

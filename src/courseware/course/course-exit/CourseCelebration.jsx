@@ -26,7 +26,7 @@ import ProgramCompletion from './ProgramCompletion';
 import SocialIcons from '../../social-share/SocialIcons';
 import { logClick, logVisit } from './utils';
 import { DashboardLink, IdVerificationSupportLink, ProfileLink } from '../../../shared/links';
-import { useLockedCertificate } from '../../../shared/certificate-hold';
+import { certificateHoldMessages, useLockedCertificate } from '../../../shared/certificate-hold';
 import DashboardFootnote from './DashboardFootnote';
 import { CourseRecommendationsSlot } from '../../../plugin-slots/CourseExitPluginSlots';
 import CourseExitUpsellSlot from '../../../plugin-slots/CourseExitUpsellSlot';
@@ -97,6 +97,12 @@ const CourseCelebration = () => {
       certificateImage = certificateLocked;
       visitEvent = 'celebration_with_held_cert';
       footnote = <DashboardFootnote variant={visitEvent} />;
+      // A learner who cancelled the free trial before paying gets the certificate only once they pay (LP-1624).
+      if (lockedCertificate.upgradeSubscriptionUrl) {
+        buttonLocation = lockedCertificate.upgradeSubscriptionUrl;
+        buttonText = intl.formatMessage(certificateHoldMessages.upgradeSubscriptionButton);
+        buttonEvent = 'upgrade_subscription';
+      }
       break;
     case 'downloadable':
       if (certificateBlockedDueToProctoring) {

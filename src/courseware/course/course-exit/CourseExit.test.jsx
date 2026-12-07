@@ -4,7 +4,7 @@ import { Factory } from 'rosie';
 import { getConfig } from '@edx/frontend-platform';
 import { sendTrackEvent } from '@edx/frontend-platform/analytics';
 import { getAuthenticatedHttpClient } from '@edx/frontend-platform/auth';
-import { waitFor } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/react';
 
 import { fetchCourse } from '../../data';
 import { buildSimpleCourseBlocks } from '../../../shared/data/__factories__/courseBlocks.factory';
@@ -196,6 +196,7 @@ describe('Course Exit Pages', () => {
           'Your certificate will be issued automatically on December 1, 2026 when your paid edX Plus subscription starts.',
         )).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Request certificate' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Upgrade your subscription' })).not.toBeInTheDocument();
         expect(screen.queryByText('Congratulations, you qualified for a certificate!')).not.toBeInTheDocument();
         expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.course_exit.visited', {
           org_key: 'edX',
@@ -212,6 +213,24 @@ describe('Course Exit Pages', () => {
         expect(screen.getByText(
           'Your certificate will be issued automatically once your paid edX Plus subscription is active.',
         )).toBeInTheDocument();
+      });
+
+      it('Links a learner who cancelled the free trial before paying to their subscription', async () => {
+        const upgradeSubscriptionUrl = 'https://learner-home.example.com';
+        setMetadata({ certificate_data: { cert_status: 'requesting' } }, {
+          certificate_hold: { held: true, unlocks_on: null, upgrade_subscription_url: upgradeSubscriptionUrl },
+        });
+        await fetchAndRender(<CourseCelebration />);
+
+        expect(screen.getByText('Certificate is pending')).toBeInTheDocument();
+        const link = screen.getByRole('link', { name: 'Upgrade your subscription' });
+        expect(link).toHaveAttribute('href', upgradeSubscriptionUrl);
+        fireEvent.click(link);
+        expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.course_exit.upgrade_subscription.clicked', {
+          org_key: 'edX',
+          courserun_key: courseId,
+          is_staff: false,
+        });
       });
 
       it('Displays the locked certificate image when the certificate is unverified', async () => {
