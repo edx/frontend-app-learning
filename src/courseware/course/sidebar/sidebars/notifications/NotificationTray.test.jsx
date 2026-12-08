@@ -125,6 +125,7 @@ describe('NotificationTray', () => {
       </SidebarContext.Provider>,
     );
     expect(screen.getByRole('link', { name: 'Upgrade your subscription' })).toHaveAttribute('href', 'https://learner-home.example.com');
+    expect(screen.getByRole('link', { name: 'Upgrade your subscription' })).toHaveClass('btn-brand');
     expect(screen.queryByText('You have no new notifications at this time.')).not.toBeInTheDocument();
   });
 

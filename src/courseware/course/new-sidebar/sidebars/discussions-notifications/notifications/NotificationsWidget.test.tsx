@@ -126,6 +126,7 @@ describe('NotificationsWidget', () => {
       </SidebarContext.Provider>,
     );
     expect(screen.getByRole('link', { name: 'Upgrade your subscription' })).toHaveAttribute('href', 'https://learner-home.example.com');
+    expect(screen.getByRole('link', { name: 'Upgrade your subscription' })).toHaveClass('btn-brand');
     expect(screen.queryByTestId('org.openedx.frontend.learning.notification_widget.v1')).not.toBeInTheDocument();
   });
 

@@ -173,6 +173,7 @@ describe('DatesTab', () => {
       expect(within(banner).getByText(/You cancelled your edX Plus free trial/)).toBeInTheDocument();
       const link = within(banner).getByRole('link', { name: 'Upgrade your subscription' });
       expect(link).toHaveAttribute('href', upgradeSubscriptionUrl);
+      expect(link).toHaveClass('btn-brand');
       fireEvent.click(link);
       expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.course_dates.upgrade_subscription.clicked', {
         org_key: 'edX',

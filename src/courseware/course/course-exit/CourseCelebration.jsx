@@ -77,7 +77,7 @@ const CourseCelebration = () => {
   let buttonPrefix = null;
   let buttonLocation;
   let buttonText;
-  const buttonVariant = 'outline-primary';
+  let buttonVariant = 'outline-primary';
   let buttonEvent = null;
   const buttonSuffix = null;
   let certificateImage = certificate;
@@ -102,6 +102,7 @@ const CourseCelebration = () => {
         buttonLocation = lockedCertificate.upgradeSubscriptionUrl;
         buttonText = intl.formatMessage(certificateHoldMessages.upgradeSubscriptionButton);
         buttonEvent = 'upgrade_subscription';
+        buttonVariant = 'brand';
       }
       break;
     case 'downloadable':

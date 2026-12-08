@@ -1097,6 +1097,7 @@ describe('Outline Tab', () => {
         const card = screen.getByTestId('locked-certificate-card');
         const link = within(card).getByRole('link', { name: 'Upgrade your subscription' });
         expect(link).toHaveAttribute('href', upgradeSubscriptionUrl);
+        expect(link).toHaveClass('btn-brand');
         expect(screen.queryByTestId('upgrade-subscription-alert')).not.toBeInTheDocument();
         fireEvent.click(link);
         expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.course_outline.upgrade_subscription.clicked', {
@@ -1113,8 +1114,9 @@ describe('Outline Tab', () => {
         expect(screen.queryByTestId('locked-certificate-card')).not.toBeInTheDocument();
         const banner = screen.getByTestId('upgrade-subscription-alert');
         expect(within(banner).getByText(/You cancelled your edX Plus free trial/)).toBeInTheDocument();
-        expect(within(banner).getByRole('link', { name: 'Upgrade your subscription' }))
-          .toHaveAttribute('href', upgradeSubscriptionUrl);
+        const bannerLink = within(banner).getByRole('link', { name: 'Upgrade your subscription' });
+        expect(bannerLink).toHaveAttribute('href', upgradeSubscriptionUrl);
+        expect(bannerLink).toHaveClass('btn-brand');
       });
 
       it('gets no button and no banner on the free trial', async () => {

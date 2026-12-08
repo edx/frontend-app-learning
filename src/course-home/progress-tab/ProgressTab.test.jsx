@@ -1065,6 +1065,7 @@ describe('Progress Tab', () => {
           expect(screen.getByText('Certificate is pending')).toBeInTheDocument();
           const link = screen.getByRole('link', { name: 'Upgrade your subscription' });
           expect(link).toHaveAttribute('href', 'https://learner-home.example.com');
+          expect(link).toHaveClass('btn-brand');
           fireEvent.click(link);
           expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.course_progress.certificate_status.clicked', {
             org_key: 'edX',
