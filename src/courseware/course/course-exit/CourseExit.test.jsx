@@ -225,6 +225,7 @@ describe('Course Exit Pages', () => {
         expect(screen.getByText('Certificate is pending')).toBeInTheDocument();
         const link = screen.getByRole('link', { name: 'Upgrade your subscription' });
         expect(link).toHaveAttribute('href', upgradeSubscriptionUrl);
+        expect(link).toHaveClass('btn-brand');
         fireEvent.click(link);
         expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.course_exit.upgrade_subscription.clicked', {
           org_key: 'edX',

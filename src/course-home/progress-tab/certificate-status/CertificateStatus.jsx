@@ -89,6 +89,7 @@ const CertificateStatus = () => {
   let buttonAction;
   let buttonLocation;
   let buttonText;
+  let buttonVariant = 'outline-brand';
   let endDate;
   let certAvailabilityDate;
 
@@ -124,6 +125,7 @@ const CertificateStatus = () => {
     if (lockedCertificate.upgradeSubscriptionUrl) {
       buttonLocation = lockedCertificate.upgradeSubscriptionUrl;
       buttonText = intl.formatMessage(certificateHoldMessages.upgradeSubscriptionButton);
+      buttonVariant = 'brand';
     }
   } else if (mode === COURSE_EXIT_MODES.celebration || certIsDownloadable) {
     switch (certStatus) {
@@ -277,7 +279,7 @@ const CertificateStatus = () => {
             <Card.Footer>
               {buttonText && (buttonLocation || buttonAction) && (
                 <Button
-                  variant="outline-brand"
+                  variant={buttonVariant}
                   onClick={() => {
                     logCertificateStatusButtonClicked(certStatus);
                     if (buttonAction) { buttonAction(); }
